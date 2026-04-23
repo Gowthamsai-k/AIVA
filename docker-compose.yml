@@ -6,9 +6,9 @@ services:
     ports:
       - "5000:5000"
     environment:
-      - POSTGRES_URL=postgres://user:password@postgres:5432/aiva_db
-      - REDIS_URL=redis://redis:6379
-      - JWT_SECRET=your_super_secret_key_here
+      - POSTGRES_URL=postgresql://neondb_owner:npg_s7Aw5zJgoadj@ep-cool-forest-a1p49xxf-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+      - REDIS_URL=redis://127.0.0.1:6379
+      - JWT_SECRET=supersecretkey
     depends_on:
       - postgres
       - redis

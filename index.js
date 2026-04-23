@@ -17,6 +17,58 @@ export default app; // Required for Vercel
 // Asynchronous initialization so it doesn't block the server start
 const startBackgroundServices = async () => {
     try {
+        // 1. Initialize ALL Tables
+        console.log('Checking database schema...');
+        await pool.query(`
+            CREATE TABLE IF NOT EXISTS users (
+                id SERIAL PRIMARY KEY,
+                email TEXT UNIQUE NOT NULL,
+                password TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            CREATE TABLE IF NOT EXISTS plans (
+                id SERIAL PRIMARY KEY,
+                name TEXT UNIQUE NOT NULL,
+                daily_limit INTEGER DEFAULT 100
+            );
+            INSERT INTO plans (name, daily_limit) VALUES ('free', 100), ('pro', 1000) ON CONFLICT DO NOTHING;
+            CREATE TABLE IF NOT EXISTS user_plans (
+                user_id INTEGER REFERENCES users(id),
+                plan_id INTEGER REFERENCES plans(id),
+                PRIMARY KEY (user_id)
+            );
+            CREATE TABLE IF NOT EXISTS api_keys (
+                id SERIAL PRIMARY KEY,
+                user_id INTEGER NOT NULL,
+                api_key TEXT UNIQUE NOT NULL,
+                name TEXT,
+                plan TEXT DEFAULT 'free',
+                total_hits INTEGER DEFAULT 0,
+                is_active BOOLEAN DEFAULT true,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            CREATE TABLE IF NOT EXISTS usage_logs (
+                id SERIAL PRIMARY KEY,
+                user_id INTEGER,
+                api_key_id INTEGER,
+                endpoint TEXT,
+                method TEXT,
+                status_code INTEGER,
+                response_time INTEGER,
+                timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                request_id UUID
+            );
+            CREATE TABLE IF NOT EXISTS usage_hourly (
+                id SERIAL PRIMARY KEY,
+                user_id INTEGER,
+                api_key_id INTEGER,
+                hour TIMESTAMP,
+                request_count INTEGER,
+                avg_latency INTEGER
+            );
+        `);
+        console.log('✅ All Tables verified.');
+
         if (!process.env.VERCEL) {
             initJobs();
         }

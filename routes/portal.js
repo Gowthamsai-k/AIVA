@@ -64,33 +64,43 @@ router.get("/usage", authenticateToken, async (req, res) => {
         let maxLimit = 100;
         let currentPlan = 'free';
 
-        if (apiKeyId && apiKeyId !== 'all') {
-            const redisKey = `usage:apikey:${apiKeyId}`;
-            totalRedisUsage = await redis.get(redisKey) || 0;
-            const keyRow = keysResult.rows.find(k => k.id == apiKeyId);
-            if (keyRow?.plan === 'pro') {
-                maxLimit = 1000;
-                currentPlan = 'pro';
-            }
-        } else {
-            for (const keyRow of keysResult.rows) {
-                const redisKey = `usage:apikey:${keyRow.id}`;
-                const keyUsage = await redis.get(redisKey) || 0;
-                totalRedisUsage += parseInt(keyUsage);
-                if (keyRow.plan === 'pro') {
+        try {
+            if (apiKeyId && apiKeyId !== 'all') {
+                const redisKey = `usage:apikey:${apiKeyId}`;
+                const keyUsage = await redis.get(redisKey);
+                totalRedisUsage = keyUsage || 0;
+                const keyRow = keysResult.rows.find(k => k.id == apiKeyId);
+                if (keyRow?.plan === 'pro') {
                     maxLimit = 1000;
                     currentPlan = 'pro';
                 }
+            } else {
+                for (const keyRow of keysResult.rows) {
+                    const redisKey = `usage:apikey:${keyRow.id}`;
+                    const keyUsage = await redis.get(redisKey);
+                    totalRedisUsage += parseInt(keyUsage || 0);
+                    if (keyRow.plan === 'pro') {
+                        maxLimit = 1000;
+                        currentPlan = 'pro';
+                    }
+                }
             }
+        } catch (e) {
+            console.warn("Redis usage fetch failed, falling back to DB stats");
         }
 
-        const hitsKey = apiKeyId && apiKeyId !== 'all' ? `stats:hits:${userId}:${apiKeyId}` : `stats:hits:${userId}`;
-        const missesKey = apiKeyId && apiKeyId !== 'all' ? `stats:misses:${userId}:${apiKeyId}` : `stats:misses:${userId}`;
-        
-        const hits = await redis.get(hitsKey) || 0;
-        const misses = await redis.get(missesKey) || 0;
-        const total = parseInt(hits) + parseInt(misses);
-        const cacheHitRate = total > 0 ? Math.round((parseInt(hits) / total) * 100) : 0;
+        let cacheHitRate = 0;
+        try {
+            const hitsKey = apiKeyId && apiKeyId !== 'all' ? `stats:hits:${userId}:${apiKeyId}` : `stats:hits:${userId}`;
+            const missesKey = apiKeyId && apiKeyId !== 'all' ? `stats:misses:${userId}:${apiKeyId}` : `stats:misses:${userId}`;
+            
+            const hits = await redis.get(hitsKey) || 0;
+            const misses = await redis.get(missesKey) || 0;
+            const total = parseInt(hits) + parseInt(misses);
+            cacheHitRate = total > 0 ? Math.round((parseInt(hits) / total) * 100) : 0;
+        } catch (e) {
+            console.warn("Redis stats fetch failed");
+        }
 
         res.json({
             plan: currentPlan,
