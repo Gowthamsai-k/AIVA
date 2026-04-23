@@ -11,13 +11,20 @@ import { configDotenv } from 'dotenv';
 
 configDotenv();
 
-// Only initialize jobs if NOT running on Vercel (ephemeral environment)
-if (!process.env.VERCEL) {
-    initJobs();
-}
-
 const app = express();
 export default app; // Required for Vercel
+
+// Asynchronous initialization so it doesn't block the server start
+const startBackgroundServices = async () => {
+    try {
+        if (!process.env.VERCEL) {
+            initJobs();
+        }
+    } catch (err) {
+        console.error("Failed to start background services:", err.message);
+    }
+};
+
 
 app.use(cors());
 app.use(express.json());
@@ -52,4 +59,5 @@ app.use((req, res) => {
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Server running on http://0.0.0.0:${PORT}`);
+  startBackgroundServices();
 });
