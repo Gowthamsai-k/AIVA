@@ -22,7 +22,7 @@ router.post("/signup", async (req, res) => {
       return res.status(400).json({ message: "Email & password required" });
     }
 
-    await client.query("BEGIN"); // 🔥 start transaction
+    await client.query("BEGIN");
 
     // 1️⃣ Insert user
     const userResult = await client.query(
@@ -72,7 +72,7 @@ router.post("/signup", async (req, res) => {
     });
 
   } catch (err) {
-    await client.query("ROLLBACK"); // ❌ rollback on error
+    await client.query("ROLLBACK");
 
     if (err.code === "23505") {
       return res.status(400).json({ message: "Email already exists" });
@@ -81,12 +81,12 @@ router.post("/signup", async (req, res) => {
     res.status(500).json({ error: err.message });
 
   } finally {
-    client.release(); // 🔥 always release connection
+    client.release();
   }
 });
 
 
-  // 🔹 LOGIN
+// 🔹 LOGIN
 router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -121,9 +121,9 @@ router.post("/login", async (req, res) => {
       message: "Login successful",
       token,
       user: {
-          id: user.id,
-          email: user.email,
-          plan: user.plan_name || 'free'
+        id: user.id,
+        email: user.email,
+        plan: user.plan_name || 'free'
       }
     });
 

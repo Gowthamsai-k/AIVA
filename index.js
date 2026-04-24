@@ -93,8 +93,7 @@ const __dirname = path.dirname(__filename);
 
 app.use("/v1", authRoutes);
 app.use("/v1/portal", portalRoutes);
-app.use("/v1/search", geoRoutes);
-app.use("/v1", geoRoutes); // Alias for convenience
+app.use("/v1", geoRoutes); 
 
 // Serve static files from the React app
 const frontendPath = path.join(__dirname, 'frontend/dist');

@@ -178,6 +178,7 @@ router.delete("/api-keys/:id", authenticateToken, async (req, res) => {
     try {
         // First, delete related usage logs to satisfy foreign key constraints
         await pool.query("DELETE FROM usage_logs WHERE api_key_id = $1", [req.params.id]);
+        await pool.query("DELETE FROM usage_hourly WHERE api_key_id = $1", [req.params.id]);
         
         // Clear Redis tracking
         const redisKey = `usage:apikey:${req.params.id}`;

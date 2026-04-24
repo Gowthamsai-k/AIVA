@@ -14,8 +14,13 @@ export const rateLimiter = async (req, res, next) => {
     try {
         const hits = await redis.incr(key);
         
+        // Also update the general usage key for the dashboard
+        const usageKey = `usage:apikey:${apiKeyId}`;
+        await redis.incr(usageKey);
+
         if (hits === 1) {
             await redis.expire(key, 86400); // 24 hours
+            await redis.expire(usageKey, 86400); // 24 hours
         }
 
         res.setHeader('X-RateLimit-Limit', limit);
