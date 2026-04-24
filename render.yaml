@@ -1,0 +1,28 @@
+services:
+  # 1. Your Main Full-Stack App (Backend + Bundled Frontend)
+  - type: web
+    name: aiva-platform
+    env: docker
+    plan: free
+    region: singapore
+    envVars:
+      - key: PORT
+        value: 5000
+      - key: NODE_ENV
+        value: production
+      - key: POSTGRES_URL
+        sync: false # Set this in Render Dashboard or via a Secret File
+      - key: JWT_SECRET
+        generateValue: true
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: aiva-cache
+          property: connectionString
+
+  # 2. Redis Instance for Rate Limiting and Caching
+  - type: redis
+    name: aiva-cache
+    region: singapore
+    plan: free
+    ipAllowList: [] # Only allow internal traffic from the web service
