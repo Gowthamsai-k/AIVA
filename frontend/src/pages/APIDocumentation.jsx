@@ -23,7 +23,7 @@ const APIDocumentation = () => {
         <>
           <p>The base URL for all API endpoints is:</p>
           <div className="code-block" style={{ background: '#0a0a0a', padding: '20px', borderRadius: '12px', border: '1px solid var(--border-color)', marginTop: '16px' }}>
-            <code style={{ color: 'var(--accent-blue)' }}>https://api.boldanalytics.io/v1</code>
+            <code style={{ color: 'var(--accent-blue)' }}>https://aiva-platform.onrender.com/v1</code>
           </div>
         </>
       )
